@@ -41,20 +41,21 @@ export async function onRequestPost({ request, env }) {
     return reply(400, parsed.error.issues[0]?.message || "Check the shipment details and try again.");
   }
 
-  const { QUOTE_EMAIL_ACCOUNT_ID, QUOTE_EMAIL_API_TOKEN, QUOTE_EMAIL_FROM } = env;
-  if (!QUOTE_EMAIL_ACCOUNT_ID || !QUOTE_EMAIL_API_TOKEN || !QUOTE_EMAIL_FROM) {
+  const { RESEND_API_KEY, QUOTE_EMAIL_FROM = "quotes@mail.eximwl.com" } = env;
+  if (!RESEND_API_KEY) {
     return reply(503, "Quote email is temporarily unavailable.");
   }
 
   try {
     const response = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${QUOTE_EMAIL_ACCOUNT_ID}/email/sending/send`,
+      "https://api.resend.com/emails",
       {
         method: "POST",
-        headers: { Authorization: `Bearer ${QUOTE_EMAIL_API_TOKEN}`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: QUOTE_EMAIL_FROM,
-          to: quoteRecipient,
+          to: [quoteRecipient],
+          reply_to: parsed.data.email,
           subject: quoteSubject,
           text: quoteText(parsed.data),
         }),
@@ -62,10 +63,10 @@ export async function onRequestPost({ request, env }) {
       },
     );
     const result = await response.json();
-    if (response.ok && result.success && (result.result?.delivered?.length || result.result?.queued?.length)) {
+    if (response.ok && typeof result.id === "string" && result.id) {
       return reply(202, quoteAccepted);
     }
-    console.error("Quote email rejected:", response.status, result.errors?.map(({ code }) => code));
+    console.error("Quote email rejected:", response.status);
   } catch {
     console.error("Quote email provider could not be reached.");
   }
