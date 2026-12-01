@@ -19,3 +19,7 @@ Open [http://localhost:5173](http://localhost:5173). The development proxy uses 
 Run `npm run build`, then configure the SMTP environment variables on the host and run `npm start`. The Express server serves the built site and handles `/api/quote`.
 
 The brochure PDF is the source for company details, service descriptions, and port coverage. The site makes no customer, rate, or performance claims beyond it.
+
+## Cloudflare Pages quote delivery
+
+The Git-connected Pages project runs `functions/api/quote.js` for form submissions. In Cloudflare Email Service, onboard `eximwl.com` for sending and verify `Eximworld@gmail.com` as a destination. In the Pages project's production variables, set `QUOTE_EMAIL_ACCOUNT_ID` to the Cloudflare account ID and `QUOTE_EMAIL_FROM` to an address on the onboarded domain such as `quotes@eximwl.com`. Add `QUOTE_EMAIL_API_TOKEN` as an encrypted secret using an account-scoped token with email sending permission, then redeploy. The form retains its email fallback if delivery is unavailable.

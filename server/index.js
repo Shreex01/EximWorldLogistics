@@ -5,22 +5,12 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import nodemailer from "nodemailer";
-import { z } from "zod";
+import { quoteAccepted, quoteRecipient, quoteSchema, quoteSubject, quoteText } from "./quote.js";
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const emailAddress = "Eximworld@gmail.com";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(here, "..");
-const quoteSchema = z.object({
-  name: z.string({ error: "Enter your name." }).trim().min(1, "Enter your name.").max(100),
-  email: z.string({ error: "Enter a valid email address." }).trim().email("Enter a valid email address.").max(254),
-  origin: z.string({ error: "Enter a shipment origin." }).trim().min(1, "Enter a shipment origin.").max(120),
-  destination: z.string({ error: "Enter a shipment destination." }).trim().min(1, "Enter a shipment destination.").max(120),
-  commodity: z.string({ error: "Enter a commodity." }).trim().min(1, "Enter a commodity.").max(160),
-  weightVolume: z.string({ error: "Enter weight or volume." }).trim().min(1, "Enter weight or volume.").max(80),
-  mode: z.string({ error: "Choose a preferred mode." }).trim().min(1, "Choose a preferred mode.").max(80),
-});
 
 app.disable("x-powered-by");
 app.use(helmet());
@@ -58,7 +48,7 @@ app.post("/api/quote", quoteRateLimit, express.json({ limit: "10kb" }), async (r
     return response.status(500).json({ message: "Quote email is temporarily unavailable." });
   }
 
-  const { name, email, origin, destination, commodity, weightVolume, mode } = parsed.data;
+  const { email } = parsed.data;
   const transporter = nodemailer.createTransport({
     host: SMTP_HOST,
     port: smtpPort,
@@ -72,20 +62,10 @@ app.post("/api/quote", quoteRateLimit, express.json({ limit: "10kb" }), async (r
   try {
     await transporter.sendMail({
       from: process.env.SMTP_FROM || SMTP_USER,
-      to: process.env.QUOTE_TO || emailAddress,
+      to: process.env.QUOTE_TO || quoteRecipient,
       replyTo: email,
-      subject: "Freight quote request from Exim World website",
-      text: [
-        "New freight quote request",
-        "",
-        `Name: ${name}`,
-        `Email: ${email}`,
-        `Origin: ${origin}`,
-        `Destination: ${destination}`,
-        `Commodity: ${commodity}`,
-        `Weight / volume: ${weightVolume}`,
-        `Preferred mode: ${mode}`,
-      ].join("\n"),
+      subject: quoteSubject,
+      text: quoteText(parsed.data),
     });
   } catch (error) {
     console.error("Quote email delivery failed:", error);
@@ -97,7 +77,7 @@ app.post("/api/quote", quoteRateLimit, express.json({ limit: "10kb" }), async (r
   }
 
   return response.status(202).json({
-    message: "Your quote request has been sent. The Exim World team can follow up by email.",
+    message: quoteAccepted,
   });
 });
 
