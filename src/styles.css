@@ -167,47 +167,6 @@ svg {
   height: auto;
 }
 
-.brand__mark {
-  width: 43px;
-  height: 43px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: var(--burgundy);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.25;
-}
-
-.brand__wordmark {
-  display: grid;
-  line-height: 1;
-}
-
-.brand__wordmark strong {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.06em;
-}
-
-.brand__wordmark strong span {
-  font-weight: 400;
-}
-
-.brand__wordmark small {
-  margin-top: 5px;
-  font-size: 9px;
-  letter-spacing: 0.27em;
-  text-transform: uppercase;
-}
-
-.brand--inverse {
-  color: #fff;
-}
-
-.brand--inverse .brand__mark {
-  stroke: #fff;
-}
-
 .primary-nav {
   display: flex;
   height: 100%;
@@ -892,6 +851,12 @@ h2 {
   padding-block: 68px 52px;
 }
 
+.footer-brand .brand {
+  padding: 8px;
+  border-radius: 4px;
+  background: #fff;
+}
+
 .footer-brand p {
   max-width: 330px;
   margin: 22px 0 0;
@@ -1459,15 +1424,6 @@ h2 {
 
   .nav-wrap {
     min-height: 72px;
-  }
-
-  .brand__mark {
-    width: 38px;
-    height: 38px;
-  }
-
-  .brand__wordmark strong {
-    font-size: 20px;
   }
 
   .menu-toggle {

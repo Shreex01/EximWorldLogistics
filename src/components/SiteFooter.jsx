@@ -8,7 +8,7 @@ export default function SiteFooter() {
       <div className="container">
         <div className="footer-main">
           <div className="footer-brand">
-            <Brand inverse />
+            <Brand />
             <p>
               Freight, customs and multimodal support from Ulwe, Navi Mumbai.
               One point of contact from port to destination.
@@ -23,6 +23,8 @@ export default function SiteFooter() {
           <div className="footer-contact">
             <span>Speak with our team</span>
             <a href="mailto:Eximworld@gmail.com">Eximworld@gmail.com</a>
+            <a href="mailto:sales@eximwl.com">sales@eximwl.com</a>
+            <a href="mailto:accounts@eximwl.com">accounts@eximwl.com</a>
             <span>Ulwe, Navi Mumbai, India</span>
           </div>
         </div>
