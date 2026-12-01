@@ -1,10 +1,18 @@
 import { Link } from "react-router-dom";
 
 export default function Brand({ inverse = false }) {
+  if (!inverse) {
+    return (
+      <Link aria-label="Exim World Logistics Services home" className="brand" to="/">
+        <img alt="" className="brand__logo" height="724" src="/logo.png" width="2172" />
+      </Link>
+    );
+  }
+
   return (
     <Link
       aria-label="Exim World Logistics Services home"
-      className={`brand${inverse ? " brand--inverse" : ""}`}
+      className="brand brand--inverse"
       to="/"
     >
       <svg aria-hidden="true" className="brand__mark" viewBox="0 0 48 48">

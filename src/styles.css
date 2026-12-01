@@ -161,6 +161,12 @@ svg {
   text-decoration: none;
 }
 
+.brand__logo {
+  display: block;
+  width: clamp(144px, 22vw, 180px);
+  height: auto;
+}
+
 .brand__mark {
   width: 43px;
   height: 43px;
